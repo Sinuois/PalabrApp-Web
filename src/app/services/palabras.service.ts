@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Palabra, PalabrasResponse } from '../interfaces/app.interfaces';
 
-const BASE_URL = 'https://palabrapp-backend-production.up.railway.app/api';
+const BASE_URL = 'https://palabrapp-backend.onrender.com/api';
 
 export type Orden = 'New' | 'Abc';
 
