@@ -1,6 +1,7 @@
 {
   "name": "PalabrApp",
   "short_name": "PalabrApp",
+  "lang": "es",
   "description": "La aplicación definitiva para ampliar el vocabulario.",
   "start_url": "/",
   "display": "standalone",
