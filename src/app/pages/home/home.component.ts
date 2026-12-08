@@ -266,16 +266,20 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     void this.actualizarMetaRachaActual();
 
     // Evaluar popup inicial solo en navegador para evitar flicker por SSR/hidratacion.
-    if (typeof window !== 'undefined') {
-      if (this.leerJuegoPresentadoEnSesion()) {
-        this.mostrarInvitacionJuego.set(false);
-      } else {
-        this.seleccionarDatoCuriosoInicio();
-        this.mostrarInvitacionJuego.set(true);
-      }
-    } else {
-      this.mostrarInvitacionJuego.set(false);
-    }
+    // if (typeof window !== 'undefined') {
+    //   if (this.leerJuegoPresentadoEnSesion()) {
+    //     this.mostrarInvitacionJuego.set(false);
+    //   } else {
+    //     this.seleccionarDatoCuriosoInicio();
+    //     this.mostrarInvitacionJuego.set(true); 
+    //   }
+    // } else {
+    //   this.mostrarInvitacionJuego.set(false);
+    // }
+
+    // No mostrar automáticamente el modal al iniciar la aplicación.
+    this.mostrarInvitacionJuego.set(false);
+
     this.precalentarRutasSecundarias();
     void this.refrescar(false);
 
@@ -1976,7 +1980,37 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private obtenerClaveRachaActual(): string {
-    return this.modalidadJuego() === 'aleatoria' ? 'aleatoria' : this.submodalidadJuegoActiva();
+    if (this.modalidadJuego() === 'aleatoria') {
+      return 'aleatoria';
+    }
+
+    if (this.submodalidadJuego() !== 'aleatoria') {
+      return this.submodalidadJuegoActiva();
+    }
+
+    return this.obtenerClaveRachaAleatoriaPorModalidad(this.modalidadJuegoActiva());
+  }
+
+  private obtenerClaveRachaAleatoriaPorModalidad(modalidad: ModalidadActiva): string {
+    switch (modalidad) {
+      case 'vocabulario':
+        return 'vocabulario-aleatoria';
+      case 'capitales':
+        return 'capitales-aleatoria';
+      case 'arte':
+        return 'arte-trivia';
+      case 'ciencia':
+        return 'ciencia-trivia';
+      case 'musica':
+        return 'musica-trivia';
+      case 'cine':
+        return 'cine-trivia';
+      case 'deportes':
+        return 'deportes-trivia';
+      case 'geografia':
+      default:
+        return 'geografia-trivia';
+    }
   }
 
   private sincronizarRachaModalidadActiva(): void {
@@ -1997,10 +2031,39 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    const limite = await this.resolverLimitePorSubmodalidad(this.submodalidadJuegoActiva());
+    const limite = await this.resolverLimiteRachaActual();
     if (version !== this.versionMetaRacha) return;
 
     this.metaRachaActual.set(Math.max(1, limite));
+  }
+
+  private async resolverLimiteRachaActual(): Promise<number> {
+    if (this.submodalidadJuego() === 'aleatoria') {
+      switch (this.modalidadJuegoActiva()) {
+        case 'vocabulario':
+          return this.metaRachaMaxima;
+        case 'capitales':
+          return this.capitalesTriviaService.obtenerTotalDisponible('aleatoria');
+        case 'arte':
+          return this.arteTriviaService.obtenerTotalDisponible('aleatoria');
+        case 'ciencia':
+          return this.cienciaTriviaService.obtenerTotalDisponible('aleatoria');
+        case 'musica':
+          return Math.max(
+            await this.musicaTriviaService.obtenerTotalDisponible(),
+            this.musicaPianoTriviaService.obtenerTotalDisponible()
+          );
+        case 'cine':
+          return this.cineTriviaService.obtenerTotalDisponible('aleatoria');
+        case 'deportes':
+          return this.deportesTriviaService.obtenerTotalDisponible('aleatoria');
+        case 'geografia':
+        default:
+          return this.resolverLimitePorSubmodalidad(this.submodalidadJuegoActiva());
+      }
+    }
+
+    return this.resolverLimitePorSubmodalidad(this.submodalidadJuegoActiva());
   }
 
   private async resolverLimitePorSubmodalidad(submodalidad: SubmodalidadActiva): Promise<number> {

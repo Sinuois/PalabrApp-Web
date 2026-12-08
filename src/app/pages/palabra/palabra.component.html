@@ -72,7 +72,7 @@
       class="form-textarea"
       [(ngModel)]="significado"
       [disabled]="guardando()"
-      placeholder="Definicion del concepto..."
+      placeholder="Definición del concepto"
     ></textarea>
 
     <div class="error-msg" *ngIf="error()">{{ error() }}</div>
@@ -99,7 +99,7 @@
       class="form-input"
       type="text"
       [(ngModel)]="concepto"
-      placeholder="Ej. Conspicuo"
+      placeholder="Concepto a agregar"
       [disabled]="guardando()"
       (keyup.enter)="autocompletarDefinicion()"
       autofocus
@@ -118,7 +118,7 @@
     <textarea
       class="form-textarea"
       [(ngModel)]="significado"
-      placeholder="Definicion del concepto..."
+      placeholder="Definición del concepto"
       [disabled]="guardando()"
     ></textarea>
 
